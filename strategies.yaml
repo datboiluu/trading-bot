@@ -1,0 +1,72 @@
+# ============================================================
+#  YOUR STRATEGIES
+#  Each block is one strategy ("sleeve"). `allocation` is the share
+#  of the account it controls. Allocations should add up to 1.0 or less.
+#  To add your own: copy the `my_rules` example at the bottom, set
+#  enabled: true, fill in the numbers, and lower the others so the
+#  total stays at or under 1.0.  (Or just tell Claude in plain words.)
+#
+#  EVERY strategy must pass 7 tests on past prices before it gets money
+#  (see BACKTEST.md). Ones that fail are benched automatically and their
+#  share goes to the winners. If none pass, the bot just holds SPY.
+# ============================================================
+
+mode: paper            # paper = fake money. Live trading is locked (see README).
+
+risk:
+  max_drawdown_pause: 0.15   # kill switch: auto-pause if account falls 15% below its peak
+  daily_loss_stop: 0.03      # after a 3%+ down day, no new buys until tomorrow
+  min_trade_dollars: 25      # ignore tiny rebalancing trades
+  rebalance_band: 0.02       # only trade a position if it's off target by >2% of the account
+
+strategies:
+
+  # 1) Faber trend-following (Global Tactical Asset Allocation).
+  #    Monthly: each of 5 asset classes gets an equal slice IF its price
+  #    is above its 200-day average; otherwise that slice goes to T-bills.
+  trend_gtaa:
+    enabled: true
+    allocation: 0.40
+    type: trend_gtaa
+    assets: [SPY, EFA, IEF, VNQ, PDBC]
+    safe_asset: BIL
+    sma_days: 200
+
+  # 2) Antonacci dual momentum (Global Equity Momentum).
+  #    Monthly: if US stocks beat T-bills over 12 months, hold whichever of
+  #    US or international stocks did better; otherwise hold bonds.
+  dual_momentum:
+    enabled: true
+    allocation: 0.40
+    type: dual_momentum
+    us_stocks: SPY
+    intl_stocks: VEU
+    bonds: BND
+    tbills: BIL
+    lookback_days: 252
+
+  # 3) Connors RSI(2) dip-buying. Daily: buy a short, sharp pullback while
+  #    the long-term trend is up; sell on the bounce. Weakest recent
+  #    evidence of the three, so it gets the smallest slice.
+  rsi2_dip:
+    enabled: true
+    allocation: 0.20
+    type: rsi2_dip
+    symbols: [SPY, QQQ]
+    rsi_entry: 10
+    trend_sma_days: 200
+    exit_sma_days: 5
+
+  # 4) YOUR OWN RULES (template, off by default).
+  #    Buy when price drops `buy_dip_pct` below its `lookback_days` high,
+  #    sell at +`take_profit_pct` or -`stop_loss_pct` from the entry price.
+  my_rules:
+    enabled: false
+    allocation: 0.0
+    type: dip_take_profit
+    reason: ""          # test 1: write who loses money to you and why, or it won't pass
+    symbols: [VTI]
+    lookback_days: 20
+    buy_dip_pct: 5
+    take_profit_pct: 8
+    stop_loss_pct: 4

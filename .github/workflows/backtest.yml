@@ -1,0 +1,23 @@
+name: "📊 Re-run backtest (automatic, monthly)"
+on:
+  schedule:
+    - cron: "17 13 1 * *"
+  workflow_dispatch:
+  push:
+    paths: [strategies.yaml]
+permissions:
+  contents: write
+concurrency:
+  group: bot
+  cancel-in-progress: false
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    env:
+      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      LIVE_TRADING_CONFIRM: ${{ secrets.LIVE_TRADING_CONFIRM }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/bot
+        with: {command: backtest}

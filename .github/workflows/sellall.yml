@@ -1,0 +1,19 @@
+name: "🛑 Sell everything and stop"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bot
+  cancel-in-progress: false
+jobs:
+  sellall:
+    runs-on: ubuntu-latest
+    env:
+      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      LIVE_TRADING_CONFIRM: ${{ secrets.LIVE_TRADING_CONFIRM }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/bot
+        with: {command: sellall}

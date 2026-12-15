@@ -1,0 +1,24 @@
+name: "🤖 Daily trading (automatic)"
+on:
+  schedule:
+    # ~20 min before the 4:00pm ET close. Two times cover daylight saving;
+    # the bot itself checks the market clock and only trades once a day.
+    - cron: "37 19 * * 1-5"
+    - cron: "37 20 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bot
+  cancel-in-progress: false
+jobs:
+  trade:
+    runs-on: ubuntu-latest
+    env:
+      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      LIVE_TRADING_CONFIRM: ${{ secrets.LIVE_TRADING_CONFIRM }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/bot
+        with: {command: run}
