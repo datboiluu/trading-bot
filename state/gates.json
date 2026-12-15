@@ -1,0 +1,71 @@
+{
+  "tested": "2017-01-11 to 2026-12-15",
+  "strategies": {
+    "trend_gtaa": {
+      "passed": false,
+      "gates": {
+        "1 Reason": true,
+        "2 Costs x2": "True",
+        "3 Both halves": "True",
+        "4 Robust": true,
+        "5 Luck": true,
+        "6 Beats SPY": "False",
+        "7 Sample": true
+      },
+      "why": {
+        "1 Reason": "Trends persist because investors under-react, then herd; selling below the 200-day average sidesteps most of the deepest crashes (Faber 2007, re-checked out of sample 2017).",
+        "2 Costs x2": "+4.9%/yr with double costs",
+        "3 Both halves": "first half +6.0%/yr, second half +4.1%/yr",
+        "4 Robust": "+5.5%/yr, +4.4%/yr",
+        "5 Luck": "bad-luck drop -26% of its slice = -10.4% of account",
+        "6 Beats SPY": "Sharpe 0.69 vs SPY 0.80; return/drop 0.29 vs 0.40",
+        "7 Sample": "120 monthly decisions (need 100)"
+      }
+    },
+    "dual_momentum": {
+      "passed": false,
+      "gates": {
+        "1 Reason": true,
+        "2 Costs x2": "True",
+        "3 Both halves": "True",
+        "4 Robust": true,
+        "5 Luck": false,
+        "6 Beats SPY": "False",
+        "7 Sample": true
+      },
+      "why": {
+        "1 Reason": "The stronger market tends to stay stronger for months, and stocks lagging T-bills usually signals a bear market (Antonacci 2012, tested back to 1950).",
+        "2 Costs x2": "+8.2%/yr with double costs",
+        "3 Both halves": "first half +9.1%/yr, second half +7.4%/yr",
+        "4 Robust": "+7.3%/yr, +7.0%/yr",
+        "5 Luck": "bad-luck drop -52% of its slice = -20.8% of account",
+        "6 Beats SPY": "Sharpe 0.57 vs SPY 0.80; return/drop 0.25 vs 0.40",
+        "7 Sample": "120 monthly decisions (need 100)"
+      }
+    },
+    "rsi2_dip": {
+      "passed": false,
+      "gates": {
+        "1 Reason": true,
+        "2 Costs x2": "True",
+        "3 Both halves": "True",
+        "4 Robust": true,
+        "5 Luck": true,
+        "6 Beats SPY": "False",
+        "7 Sample": true
+      },
+      "why": {
+        "1 Reason": "Forced or panicky selling in an uptrend overshoots for a few days and then snaps back; dip buyers get paid by short-term panic sellers (Connors 2008).",
+        "2 Costs x2": "+3.0%/yr with double costs",
+        "3 Both halves": "first half +2.7%/yr, second half +5.2%/yr",
+        "4 Robust": "+2.7%/yr, +4.8%/yr",
+        "5 Luck": "bad-luck drop -18% of its slice = -3.7% of account",
+        "6 Beats SPY": "Sharpe 0.59 vs SPY 0.80; return/drop 0.32 vs 0.40",
+        "7 Sample": "171 trades (need 100)"
+      }
+    }
+  },
+  "allocations": {
+    "baseline_spy": 1.0
+  }
+}
