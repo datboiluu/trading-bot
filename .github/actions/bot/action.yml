@@ -5,7 +5,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v6
       with: {python-version: "3.12", cache: pip}
     - shell: bash
       run: pip install -q -r requirements.txt
@@ -16,7 +16,7 @@ runs:
       run: |
         git config user.name "trading-bot"
         git config user.email "trading-bot@users.noreply.github.com"
-        git add -A state README.md BACKTEST.md backtest.png equity.png 2>/dev/null || true
+        for f in state README.md BACKTEST.md backtest.png equity.png trades.csv; do [ -e "$f" ] && git add -A "$f"; done
         git diff --cached --quiet || git commit -m "bot: ${{ inputs.command }} $(date -u +%F)"
         git pull --rebase -q || true
         git push -q || true

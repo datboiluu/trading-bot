@@ -19,6 +19,6 @@ jobs:
       ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
       LIVE_TRADING_CONFIRM: ${{ secrets.LIVE_TRADING_CONFIRM }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./.github/actions/bot
         with: {command: run}
