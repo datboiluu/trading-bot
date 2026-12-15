@@ -10,8 +10,9 @@ class AlpacaBroker:
         from alpaca.data.historical import StockHistoricalDataClient
         from alpaca.trading.client import TradingClient
 
-        key, secret = os.environ["ALPACA_API_KEY"], os.environ["ALPACA_SECRET_KEY"]
-        live = mode == "live" and os.environ.get("LIVE_TRADING_CONFIRM") == "I_UNDERSTAND_REAL_MONEY"
+        key = os.environ["ALPACA_API_KEY"].strip()
+        secret = os.environ["ALPACA_SECRET_KEY"].strip()
+        live = mode == "live" and os.environ.get("LIVE_TRADING_CONFIRM", "").strip() == "I_UNDERSTAND_REAL_MONEY"
         self.paper = not live
         self.trading = TradingClient(key, secret, paper=self.paper)
         self.data = StockHistoricalDataClient(key, secret)
