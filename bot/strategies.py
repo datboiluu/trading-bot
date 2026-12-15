@@ -36,8 +36,10 @@ def symbols_for(p: dict) -> list:
         return list(p["assets"]) + [p["safe_asset"]]
     if t == "dual_momentum":
         return [p["us_stocks"], p["intl_stocks"], p["bonds"], p["tbills"]]
-    if t in ("rsi2_dip", "dip_take_profit", "hold"):
+    if t in ("rsi2_dip", "dip_take_profit", "hold", "crypto_trend"):
         return list(p["symbols"])
+    if t in ("vol_target", "turn_of_month"):
+        return [p["symbol"], p["safe_asset"]]
     raise ValueError(f"unknown strategy type {t}")
 
 
@@ -49,6 +51,9 @@ def lookback_needed(p: dict) -> int:
         "rsi2_dip": p.get("trend_sma_days", 200),
         "dip_take_profit": p.get("lookback_days", 20),
         "hold": 1,
+        "vol_target": p.get("vol_days", 20) + 1,
+        "turn_of_month": 1,
+        "crypto_trend": p.get("sma_days", 50),
     }[t]
 
 
@@ -115,12 +120,50 @@ def dip_take_profit(c, p, memo):
     return {s: 1.0 / len(syms) for s in entries}
 
 
+def vol_target(c, p, memo):
+    """Own less stock when the market is jumpy, more when it's calm (Moreira & Muir 2017)."""
+    s = c[p["symbol"]].dropna()
+    n = p.get("vol_days", 20)
+    if len(s) <= n:
+        return {p["safe_asset"]: 1.0}
+    vol = float(s.pct_change().iloc[-n:].std() * (252 ** 0.5))
+    w = min(1.0, p.get("target_vol", 0.15) / vol) if vol > 0 else 1.0
+    w = round(w * 10) / 10            # steps of 10% so it doesn't trade every day
+    out = {p["symbol"]: w}
+    if w < 1:
+        out[p["safe_asset"]] = round(1 - w, 4)
+    return out
+
+
+def turn_of_month(c, p, memo):
+    """Own stocks only from 2 days before month-end through the 3rd day of the new month."""
+    d = c.index[-1]
+    month_end = d + pd.offsets.MonthEnd(0)
+    days_left = len(pd.bdate_range(d + pd.Timedelta(days=1), month_end))
+    day_num = len(pd.bdate_range(d.replace(day=1), d))
+    if days_left <= 1 or day_num <= 2:
+        return {p["symbol"]: 1.0}
+    return {p["safe_asset"]: 1.0}
+
+
+def crypto_trend(c, p, memo):
+    """Hold each coin only while it is above its 50-day average; otherwise cash."""
+    n = p.get("sma_days", 50)
+    syms = p["symbols"]
+    on = [s for s in syms if s in c and len(c[s].dropna()) >= n
+          and c[s].dropna().iloc[-1] > sma(c[s].dropna(), n)]
+    return {s: 1.0 / len(syms) for s in on}
+
+
 def hold(c, p, memo):
     return {s: 1.0 / len(p["symbols"]) for s in p["symbols"]}
 
 
 REGISTRY = {
     "hold": hold,
+    "vol_target": vol_target,
+    "turn_of_month": turn_of_month,
+    "crypto_trend": crypto_trend,
     "trend_gtaa": trend_gtaa,
     "dual_momentum": dual_momentum,
     "rsi2_dip": rsi2_dip,

@@ -23,13 +23,19 @@ REASONS = {
     "dual_momentum": "The stronger market tends to stay stronger for months, and stocks lagging T-bills usually signals a bear market (Antonacci 2012, tested back to 1950).",
     "rsi2_dip": "Forced or panicky selling in an uptrend overshoots for a few days and then snaps back; dip buyers get paid by short-term panic sellers (Connors 2008).",
     "hold": "Baseline: owning the market.",
+    "vol_target": "Calm markets reward risk better than panicky ones, because returns don't rise as much as volatility does; cutting exposure when volatility spikes raises return per unit of risk (Moreira & Muir, Journal of Finance 2017).",
+    "turn_of_month": "Paychecks, pension contributions and fund rebalancing flow into stocks around month-end, pushing prices up in a short, predictable window (Lakonishok & Smidt 1988; still present in recent studies).",
+    "crypto_trend": "Crypto is driven by retail herding and momentum; staying in only above the 50-day average has historically kept most of the upside and sidestepped the -70%+ crashes (Grayscale Research 2023; Rozario et al. 2020).",
 }
 VARIANTS = {   # nearby settings for the robustness test
     "trend_gtaa": [("sma_days", 0.8), ("sma_days", 1.2)],
     "dual_momentum": [("lookback_days", 0.75), ("lookback_days", 1.25)],
     "rsi2_dip": [("rsi_entry", 0.5), ("rsi_entry", 1.5)],
     "dip_take_profit": [("buy_dip_pct", 0.75), ("buy_dip_pct", 1.25)],
+    "vol_target": [("vol_days", 0.5), ("vol_days", 2.0)],
+    "crypto_trend": [("sma_days", 0.6), ("sma_days", 2.0)],
 }
+SAMPLE_BY_MONTH = MONTHLY | {"vol_target"}   # always-invested strategies: count monthly decisions
 
 
 # ------------------------------------------------------------------ core sim
@@ -81,10 +87,23 @@ def luck_drawdown(daily, sims=500, block=20, seed=7):
 
 
 # ------------------------------------------------------------------ the 7 gates
+def own_window(p, closes, dates):
+    """A strategy is judged only on the dates its own prices exist (crypto starts later)."""
+    first = max(closes[s].first_valid_index() for s in symbols_for(p))
+    pos = closes.index.get_loc(first) + lookback_needed(p) + 5
+    start = closes.index[min(pos, len(closes.index) - 2)]
+    return dates[dates >= start]
+
+
 def gates_for(name, p, closes, dates, base, spy_stats, risk):
     g, why = {}, {}
     gross, turn, trades = base
-    eq = equity(gross, turn)
+    cost = p.get("cost", COST)
+    win = own_window(p, closes, dates)
+    gross, turn = gross.loc[win], turn.loc[win]
+    spy = closes["SPY"].loc[win]
+    spy_stats = stats(spy / spy.iloc[0])
+    eq = equity(gross, turn, cost)
     st = stats(eq)
 
     # 1 Reason: a written explanation of who loses and why
@@ -93,7 +112,7 @@ def gates_for(name, p, closes, dates, base, spy_stats, risk):
     why["1 Reason"] = reason or "no reason written - add `reason:` in strategies.yaml"
 
     # 2 Costs: still makes money with double the trading costs
-    st2 = stats(equity(gross, turn, COST * 2))
+    st2 = stats(equity(gross, turn, cost * 2))
     g["2 Costs x2"] = st2["cagr"] > 0
     why["2 Costs x2"] = f"{st2['cagr']:+.1%}/yr with double costs"
 
@@ -108,7 +127,8 @@ def gates_for(name, p, closes, dates, base, spy_stats, risk):
     for key, f in VARIANTS.get(p["type"], []):
         q = copy.deepcopy(p)
         q[key] = type(p[key])(round(p[key] * f)) if isinstance(p[key], int) else p[key] * f
-        vs = stats(equity(*sleeve_series(q, closes, dates)[:2]))
+        vg, vt, _ = sleeve_series(q, closes, dates)
+        vs = stats(equity(vg.loc[win], vt.loc[win], cost))
         res.append(vs)
     g["4 Robust"] = all(v["cagr"] > 0 and v["sharpe"] > 0.5 * st["sharpe"] for v in res) if res else True
     why["4 Robust"] = ", ".join(f"{v['cagr']:+.1%}/yr" for v in res) or "n/a"
@@ -125,14 +145,15 @@ def gates_for(name, p, closes, dates, base, spy_stats, risk):
                           f"return/drop {st['mar']:.2f} vs {spy_stats['mar']:.2f}")
 
     # 7 Sample: enough decisions to be more than noise
-    if p["type"] in MONTHLY:
-        n, need = len(pd.Series(dates).dt.to_period("M").unique()), 100
+    if p["type"] in SAMPLE_BY_MONTH:
+        n, need = len(pd.Series(win).dt.to_period("M").unique()), 100
         why["7 Sample"] = f"{n} monthly decisions (need {need})"
     else:
         n, need = trades, 100
         why["7 Sample"] = f"{n} trades (need {need})"
     g["7 Sample"] = n >= need
 
+    why["window"] = f"{win[0]:%b %Y} - {win[-1]:%b %Y}"
     return dict(passed=all(g.values()), gates=g, why=why, stats=st, trades=trades)
 
 
@@ -151,15 +172,15 @@ def write_report(cfg, closes):
         results[name] = gates_for(name, p, closes, dates, base, spy_stats, cfg["risk"])
 
     alloc = effective_allocations(cfg, {n: r["passed"] for n, r in results.items()})
+    cost_of = {n: p.get("cost", COST) for n, p in cfg["active"].items()}
 
     def combo(weights):
-        g = sum(weights[n] * series[n][0] for n in weights if n in series)
-        t = sum(weights[n] * series[n][1] for n in weights if n in series)
+        g = sum(weights[n] * (series[n][0] - series[n][1] * cost_of[n]) for n in weights if n in series)
         if "baseline_spy" in weights:
             g = g + weights["baseline_spy"] * closes["SPY"].loc[dates].pct_change().fillna(0)
-        return equity(g, t)
+        return (1 + g).cumprod()
 
-    curves = {n: equity(*series[n][:2]) for n in series}
+    curves = {n: equity(*series[n][:2], cost_of[n]) for n in series}
     curves["ALL STRATEGIES"] = combo({n: p["allocation"] for n, p in cfg["active"].items()})
     curves["YOUR BOT (only winners)"] = combo(alloc)
     curves["Just holding SPY"] = spy_eq
@@ -206,7 +227,7 @@ def write_report(cfg, closes):
         grows.append(f"| baseline_spy (fallback) | | | | | | | | hold | {alloc['baseline_spy']:.0%} |")
     detail = []
     for n, r in results.items():
-        detail += [f"**{n}**", ""] + [f"- {'✅' if r['gates'][k] else '❌'} {k}: {r['why'][k]}" for k in gate_names] + [""]
+        detail += [f"**{n}** (tested {r['why']['window']})", ""] + [f"- {'✅' if r['gates'][k] else '❌'} {k}: {r['why'][k]}" for k in gate_names] + [""]
 
     md = [
         "# Backtest and the 7 gates",
@@ -237,8 +258,13 @@ def effective_allocations(cfg, passed):
     winners = {n: p["allocation"] for n, p in active.items() if passed.get(n, True)}
     if not winners:
         return {"baseline_spy": round(total, 4)}
+    cap_all = cfg["risk"].get("max_share_per_strategy", 0.5)
     scale = total / sum(winners.values())
-    return {n: round(a * scale, 4) for n, a in winners.items()}
+    out = {n: round(min(a * scale, active[n].get("max_share", cap_all)), 4) for n, a in winners.items()}
+    left = round(total - sum(out.values()), 4)
+    if left > 0.001:                 # anything a winner can't take (caps) goes to the baseline
+        out["baseline_spy"] = left
+    return out
 
 
 def run(broker, cfg):

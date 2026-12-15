@@ -18,6 +18,7 @@ risk:
   daily_loss_stop: 0.03      # after a 3%+ down day, no new buys until tomorrow
   min_trade_dollars: 25      # ignore tiny rebalancing trades
   rebalance_band: 0.02       # only trade a position if it's off target by >2% of the account
+  max_share_per_strategy: 0.5  # no single strategy ever runs more than half the account
 
 strategies:
 
@@ -26,7 +27,7 @@ strategies:
   #    is above its 200-day average; otherwise that slice goes to T-bills.
   trend_gtaa:
     enabled: true
-    allocation: 0.40
+    allocation: 0.20
     type: trend_gtaa
     assets: [SPY, EFA, IEF, VNQ, PDBC]
     safe_asset: BIL
@@ -37,7 +38,7 @@ strategies:
   #    US or international stocks did better; otherwise hold bonds.
   dual_momentum:
     enabled: true
-    allocation: 0.40
+    allocation: 0.15
     type: dual_momentum
     us_stocks: SPY
     intl_stocks: VEU
@@ -50,14 +51,46 @@ strategies:
   #    evidence of the three, so it gets the smallest slice.
   rsi2_dip:
     enabled: true
-    allocation: 0.20
+    allocation: 0.10
     type: rsi2_dip
     symbols: [SPY, QQQ]
     rsi_entry: 10
     trend_sma_days: 200
     exit_sma_days: 5
 
-  # 4) YOUR OWN RULES (template, off by default).
+  # 4) Volatility targeting. Daily: own SPY in proportion to how calm the
+  #    market is (full position at 15% yearly volatility, less when it's wild).
+  vol_target:
+    enabled: true
+    allocation: 0.25
+    type: vol_target
+    symbol: SPY
+    safe_asset: BIL
+    target_vol: 0.15
+    vol_days: 20
+
+  # 5) Turn of the month. Own SPY only from 2 days before month-end through
+  #    the 3rd trading day of the new month; T-bills the rest of the time.
+  turn_of_month:
+    enabled: true
+    allocation: 0.10
+    type: turn_of_month
+    symbol: SPY
+    safe_asset: BIL
+
+  # 6) Crypto trend. Daily: hold each coin only while it's above its 50-day
+  #    average. Crypto fees are higher (~0.25% a trade) and it's capped at
+  #    20% of the account no matter how well it tests.
+  crypto_trend:
+    enabled: true
+    allocation: 0.20
+    max_share: 0.20
+    type: crypto_trend
+    symbols: [BTC/USD, ETH/USD, SOL/USD]
+    sma_days: 50
+    cost: 0.003
+
+  # 7) YOUR OWN RULES (template, off by default).
   #    Buy when price drops `buy_dip_pct` below its `lookback_days` high,
   #    sell at +`take_profit_pct` or -`stop_loss_pct` from the entry price.
   my_rules:
