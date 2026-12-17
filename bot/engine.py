@@ -113,7 +113,7 @@ def run(broker, cfg=None, state=None, force=False, now=None, save=True):
             print("Market closed - nothing to do.")
             return state
         mins_left = (pd.Timestamp(clock["next_close"]) - pd.Timestamp(clock["now"])).total_seconds() / 60
-        if not (2 <= mins_left <= 50):
+        if not (2 <= mins_left <= 75):
             print(f"{mins_left:.0f} min to close - waiting for the end-of-day window.")
             return state
         if state["last_trade_date"] == today_s:
