@@ -3,8 +3,40 @@
 Runs by itself every trading day about 20 minutes before the market closes, using the strategies in [`strategies.yaml`](strategies.yaml). It trades on **paper money** through Alpaca. This page updates itself after every run.
 
 <!-- STATUS:START -->
-## ⏳ Waiting for the first run
-Add your Alpaca keys (see **One-time setup** below). The first report appears here after the next market close.
+## 🟢 RUNNING  ·  PAPER (fake money)
+
+| | |
+|---|---|
+| **Total profit** | **-$335.27  (-0.34%)** |
+| Last day | $0.00 |
+| Account value | $99,664.73 |
+| Started | 2026-12-17 with $100,000.00 |
+
+### Each strategy
+
+| Strategy | Tests passed | Share | Profit since start | Holding now |
+|---|---|---|---|---|
+| vol_target | 7/7 ✅ | 50% | +0.00% | SPY 50%, BIL 50% |
+| baseline_spy | — | 50% | +0.00% | SPY 100% |
+| trend_gtaa | 6/7 ❌ benched | 0% | +0.00% | — |
+| dual_momentum | 6/7 ❌ benched | 0% | +0.00% | — |
+| rsi2_dip | 6/7 ❌ benched | 0% | +0.00% | — |
+| turn_of_month | 6/7 ❌ benched | 0% | +0.00% | — |
+| crypto_trend | 5/7 ❌ benched | 0% | +0.00% | — |
+
+### Positions
+
+| Symbol | Shares | Value |
+|---|---|---|
+| BIL | 273.09 | $25,008.19 |
+| SPY | 104.39 | $74,658.61 |
+
+<details><summary>Recent activity</summary>
+
+```
+2026-12-17 15:20  Trades: buy BIL 273.09, buy SPY 104.39 (first trades)
+```
+</details>
 <!-- STATUS:END -->
 
 ---
