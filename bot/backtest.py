@@ -190,7 +190,8 @@ def write_report(cfg, closes):
     GATES.parent.mkdir(parents=True, exist_ok=True)
     GATES.write_text(json.dumps({
         "tested": f"{dates[0]:%Y-%m-%d} to {dates[-1]:%Y-%m-%d}",
-        "strategies": {n: {"passed": r["passed"], "gates": r["gates"], "why": r["why"]} for n, r in results.items()},
+        "strategies": {n: {"passed": bool(r["passed"]), "gates": {k: bool(v) for k, v in r["gates"].items()},
+                           "why": r["why"]} for n, r in results.items()},
         "allocations": alloc,
     }, indent=2, default=str))
 

@@ -5,11 +5,11 @@
       "passed": false,
       "gates": {
         "1 Reason": true,
-        "2 Costs x2": "True",
-        "3 Both halves": "True",
+        "2 Costs x2": true,
+        "3 Both halves": true,
         "4 Robust": true,
         "5 Luck": true,
-        "6 Beats SPY": "False",
+        "6 Beats SPY": false,
         "7 Sample": true
       },
       "why": {
@@ -27,11 +27,11 @@
       "passed": false,
       "gates": {
         "1 Reason": true,
-        "2 Costs x2": "True",
-        "3 Both halves": "True",
+        "2 Costs x2": true,
+        "3 Both halves": true,
         "4 Robust": true,
         "5 Luck": true,
-        "6 Beats SPY": "False",
+        "6 Beats SPY": false,
         "7 Sample": true
       },
       "why": {
@@ -49,11 +49,11 @@
       "passed": false,
       "gates": {
         "1 Reason": true,
-        "2 Costs x2": "True",
-        "3 Both halves": "True",
+        "2 Costs x2": true,
+        "3 Both halves": true,
         "4 Robust": true,
         "5 Luck": true,
-        "6 Beats SPY": "False",
+        "6 Beats SPY": false,
         "7 Sample": true
       },
       "why": {
@@ -71,8 +71,8 @@
       "passed": true,
       "gates": {
         "1 Reason": true,
-        "2 Costs x2": "True",
-        "3 Both halves": "True",
+        "2 Costs x2": true,
+        "3 Both halves": true,
         "4 Robust": true,
         "5 Luck": true,
         "6 Beats SPY": true,
@@ -93,11 +93,11 @@
       "passed": false,
       "gates": {
         "1 Reason": true,
-        "2 Costs x2": "True",
-        "3 Both halves": "True",
+        "2 Costs x2": true,
+        "3 Both halves": true,
         "4 Robust": true,
         "5 Luck": true,
-        "6 Beats SPY": "False",
+        "6 Beats SPY": false,
         "7 Sample": true
       },
       "why": {
@@ -115,11 +115,11 @@
       "passed": false,
       "gates": {
         "1 Reason": true,
-        "2 Costs x2": "True",
-        "3 Both halves": "True",
+        "2 Costs x2": true,
+        "3 Both halves": true,
         "4 Robust": true,
         "5 Luck": false,
-        "6 Beats SPY": "False",
+        "6 Beats SPY": false,
         "7 Sample": true
       },
       "why": {

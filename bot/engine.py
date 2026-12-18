@@ -98,11 +98,17 @@ def run(broker, cfg=None, state=None, force=False, now=None, save=True):
         state["start_equity"], state["start_date"] = equity, today_s
     state["peak_equity"] = max(state["peak_equity"] or equity, equity)
 
-    def finish(msg):
-        log(state, msg, now)
-        report.write(state, cfg, broker.positions(), equity, paper=broker.paper)
+    def finish(msg, record=True):
+        if record:
+            log(state, msg, now)
+        else:
+            print(msg)
         if save:
             save_state(state)
+        try:
+            report.write(state, cfg, broker.positions(), equity, paper=broker.paper)
+        except Exception as e:  # noqa: BLE001  - the report must never break trading
+            print("report failed:", e)
         return state
 
     if state["paused"]:
@@ -110,15 +116,12 @@ def run(broker, cfg=None, state=None, force=False, now=None, save=True):
 
     if not force:
         if not clock["is_open"]:
-            print("Market closed - nothing to do.")
-            return state
+            return finish("Market closed - nothing to do.", record=False)
         mins_left = (pd.Timestamp(clock["next_close"]) - pd.Timestamp(clock["now"])).total_seconds() / 60
         if not (2 <= mins_left <= 75):
-            print(f"{mins_left:.0f} min to close - waiting for the end-of-day window.")
-            return state
+            return finish(f"{mins_left:.0f} min to close - waiting for the end-of-day window.", record=False)
         if state["last_trade_date"] == today_s:
-            print("Already traded today.")
-            return state
+            return finish("Already traded today.", record=False)
 
     # rule: after a 3%+ down day, no new buying today (selling still allowed)
     day_limit = cfg["risk"].get("daily_loss_stop", 0.03)

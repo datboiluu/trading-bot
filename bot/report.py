@@ -76,7 +76,9 @@ def write(state, cfg, positions, equity, paper=True):
         sl = state["sleeves"].get(name, {})
         held = ", ".join(f"{s} {w:.0%}" for s, w in sl.get("weights", {}).items()) or "cash"
         g = gates.get(name)
-        tests = (f"{sum(g['gates'].values())}/7" + (" ✅" if g["passed"] else " ❌ benched")) if g else "—"
+        ok = lambda v: v is True or str(v).lower() == "true"
+        tests = (f"{sum(ok(v) for v in g['gates'].values())}/7"
+                 + (" ✅" if ok(g["passed"]) else " ❌ benched")) if g else "—"
         lines.append(f"| {name} | {tests} | {p['allocation'] if p else 0:.0%} | "
                      f"{pct(sl.get('growth', 1.0) - 1)} | {held if p else '—'} |")
 
