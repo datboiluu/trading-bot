@@ -3,37 +3,54 @@
   "pause_reason": "",
   "start_equity": 100000.0,
   "start_date": "2026-12-17",
-  "peak_equity": 100000.0,
+  "peak_equity": 100864.98,
   "equity_history": [
     [
       "2026-12-17",
       100000.0,
       718.46
+    ],
+    [
+      "2026-12-18",
+      100864.98,
+      726.78
     ]
   ],
   "sleeves": {
     "vol_target": {
-      "memo": {},
-      "growth": 1.0,
+      "memo": {
+        "weights": {
+          "SPY": 0.5,
+          "BIL": 0.5
+        },
+        "month": "2026-12"
+      },
+      "growth": 1.0059813251076695,
       "weights": {
         "SPY": 0.5,
         "BIL": 0.5
       }
     },
     "baseline_spy": {
-      "memo": {},
-      "growth": 1.0,
+      "memo": {
+        "weights": {
+          "SPY": 1.0
+        },
+        "month": "2026-12"
+      },
+      "growth": 1.011580324583136,
       "weights": {
         "SPY": 1.0
       }
     }
   },
   "last_prices": {
-    "SPY": 718.46,
-    "BIL": 91.545
+    "SPY": 726.78,
+    "BIL": 91.58
   },
-  "last_trade_date": "2026-12-17",
+  "last_trade_date": "2026-12-18",
   "log": [
-    "2026-12-17 15:20  Trades: buy BIL 273.09, buy SPY 104.39 (first trades)"
+    "2026-12-17 15:20  Trades: buy BIL 273.09, buy SPY 104.39 (first trades)",
+    "2026-12-18 14:46  Trades: none needed (already on target)"
   ]
 }
