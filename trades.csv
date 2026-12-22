@@ -3,3 +3,5 @@ date,mode,symbol,side,qty,price,est_value,target_weight,strategies
 2026-12-17,paper,SPY,buy,104.39,718.46,74999.97,0.7500,vol_target+baseline_spy
 2026-12-21,paper,BIL,sell,51.9448,91.585,4757.36,0.2000,vol_target
 2026-12-21,paper,SPY,buy,6.5093,730.53,4755.24,0.8000,vol_target+baseline_spy
+2026-12-22,paper,BIL,sell,55.4177,91.275,5058.25,0.1500,vol_target
+2026-12-22,paper,SPY,buy,6.9542,727.315,5057.89,0.8500,vol_target+baseline_spy

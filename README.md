@@ -7,9 +7,9 @@ Runs by itself every trading day about 20 minutes before the market closes, usin
 
 | | |
 |---|---|
-| **Total profit** | **$1,423.20  (+1.42%)** |
-| Last day | $558.22 |
-| Account value | $101,423.20 |
+| **Total profit** | **$845.00  (+0.84%)** |
+| Last day | -$422.76 |
+| Account value | $100,845.00 |
 | Started | 2026-12-17 with $100,000.00 |
 
 ![profit chart](equity.png)
@@ -18,8 +18,8 @@ Runs by itself every trading day about 20 minutes before the market closes, usin
 
 | Strategy | Tests passed | Share | Profit since start | Holding now |
 |---|---|---|---|---|
-| vol_target | 7/7 ✅ | 50% | +0.86% | SPY 60%, BIL 40% |
-| baseline_spy | — | 50% | +1.68% | SPY 100% |
+| vol_target | 7/7 ✅ | 50% | +0.46% | SPY 70%, BIL 30% |
+| baseline_spy | — | 50% | +1.23% | SPY 100% |
 | trend_gtaa | 6/7 ❌ benched | 0% | +0.00% | — |
 | dual_momentum | 6/7 ❌ benched | 0% | +0.00% | — |
 | rsi2_dip | 6/7 ❌ benched | 0% | +0.00% | — |
@@ -30,12 +30,13 @@ Runs by itself every trading day about 20 minutes before the market closes, usin
 
 | Symbol | Shares | Value |
 |---|---|---|
-| BIL | 221.145 | $20,252.96 |
-| SPY | 110.899 | $81,170.45 |
+| BIL | 165.727 | $15,127.16 |
+| SPY | 110.899 | $80,661.42 |
 
 <details><summary>Recent activity</summary>
 
 ```
+2026-12-22 14:53  Trades: sell BIL 55.4177, buy SPY 6.9542
 2026-12-21 14:48  Trades: sell BIL 51.9448, buy SPY 6.5093
 2026-12-18 14:46  Trades: none needed (already on target)
 2026-12-17 15:20  Trades: buy BIL 273.09, buy SPY 104.39 (first trades)
