@@ -7,9 +7,9 @@ Runs by itself every trading day about 20 minutes before the market closes, usin
 
 | | |
 |---|---|
-| **Total profit** | **$2,323.00  (+2.32%)** |
-| Last day | $1,478.00 |
-| Account value | $102,323.00 |
+| **Total profit** | **$2,315.70  (+2.32%)** |
+| Last day | $1,470.70 |
+| Account value | $102,315.70 |
 | Started | 2026-12-17 with $100,000.00 |
 
 ![profit chart](equity.png)
@@ -30,8 +30,8 @@ Runs by itself every trading day about 20 minutes before the market closes, usin
 
 | Symbol | Shares | Value |
 |---|---|---|
-| BIL | 165.727 | $15,135.63 |
-| SPY | 117.853 | $87,187.95 |
+| BIL | 165.727 | $15,134.22 |
+| SPY | 117.853 | $87,182.05 |
 
 <details><summary>Recent activity</summary>
 
