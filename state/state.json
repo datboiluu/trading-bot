@@ -44,6 +44,11 @@
       "2026-12-30",
       100929.63,
       727.94
+    ],
+    [
+      "2026-12-31",
+      100375.17,
+      723.165
     ]
   ],
   "sleeves": {
@@ -55,7 +60,7 @@
         },
         "month": "2026-12"
       },
-      "growth": 1.005485573201171,
+      "growth": 1.0010172380295266,
       "weights": {
         "SPY": 0.7,
         "BIL": 0.3
@@ -68,17 +73,17 @@
         },
         "month": "2026-12"
       },
-      "growth": 1.013194889068285,
+      "growth": 1.0065487292264008,
       "weights": {
         "SPY": 1.0
       }
     }
   },
   "last_prices": {
-    "SPY": 727.94,
-    "BIL": 91.36
+    "SPY": 723.165,
+    "BIL": 91.405
   },
-  "last_trade_date": "2026-12-30",
+  "last_trade_date": "2026-12-31",
   "log": [
     "2026-12-17 15:20  Trades: buy BIL 273.09, buy SPY 104.39 (first trades)",
     "2026-12-18 14:46  Trades: none needed (already on target)",
@@ -87,6 +92,7 @@
     "2026-12-23 14:49  Trades: none needed (already on target)",
     "2026-12-28 14:48  Trades: none needed (already on target)",
     "2026-12-29 14:47  Trades: none needed (already on target)",
-    "2026-12-30 14:46  Trades: none needed (already on target)"
+    "2026-12-30 14:46  Trades: none needed (already on target)",
+    "2026-12-31 15:19  Trades: none needed (already on target)"
   ]
 }
